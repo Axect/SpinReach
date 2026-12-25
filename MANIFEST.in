@@ -1,5 +1,5 @@
 include CITATION.cff CHANGELOG.md CONTRIBUTING.md API.md
-include assets/reach.svg
+include assets/reach.svg assets/orders.svg
 include configs/ising.yaml configs/ising3d_l4.yaml configs/hpo.yaml
 include tools/check_distribution.py tools/smoke_training.py
 include tools/monitor/Cargo.toml tools/monitor/Cargo.lock tools/monitor/LICENSE

@@ -1,25 +1,28 @@
 # SpinReach
 
-**How far back must a neural sampler look to capture every nearest-neighbor interaction?**
+**How much of the past does a neural sampler need to represent an equilibrium distribution?**
 
-SpinReach is a PyTorch library for autoregressive sampling on Ising, Potts and clock lattices. It lets you predict which interactions a finite window rules out **before training**, then test that prediction directly on the learned probability distribution.
+On a periodic 16 × 16 square lattice, the answer can be **240 spins or 31**. The Hamiltonian is the same. What changes is the order in which the sampler generates the spins.
 
-[Quick start](#install-from-source) · [Python API](API.md) · [Reproduce the comparison](#reproduce-the-3d-ising-comparison) · [Optuna](#hyperparameter-search) · [Rust monitor](#rust-terminal-monitor)
+SpinReach is a PyTorch library for designing and testing autoregressive samplers for Ising, Potts and clock systems. Compute the required reach before training, train directly from a Hamiltonian, and probe the interactions learned by the model.
 
-## Nearly identical energies, eight missing bonds
+[Quick start](#install-from-source) · [Python API](API.md) · [Training](#train-and-use-a-model) · [Optuna](#hyperparameter-search) · [Rust monitor](#rust-terminal-monitor) · [3D worked example](#reproduce-the-3d-ising-comparison)
 
-Two transformers trained on the same periodic 4 × 4 × 4 Ising cube gave nearly identical mean energies. Only one captured all 186 bonds between free spins. The only model setting we changed was the attention window, from 22 to 23.
+## Same lattice, same reach. Which interactions survive?
 
-![Four slices of the Ising cube. Each has one interior bond and one periodic bond spanning 23 generation steps. These are precisely the eight interactions missing at reach 22.](assets/reach.svg)
+![Generation steps on the same periodic 16 by 16 lattice. At reach 31, raster leaves 15 bonds out of reach, folded-row leaves 223, and folded-shell leaves none.](assets/orders.svg)
 
-Read the first slice: spins **24 and 47** are neighbors in space, but 23 steps apart in the generation order. So are **14 and 37** across the periodic boundary. At reach 22, no conditional factor can contain both endpoints of either pair. The same pattern occurs in the other three slices.
+In raster order, spins in the first and last rows are neighbors across the periodic boundary, yet the sampler generates them 240 steps apart. Folding the rows brings the longest bond down to 32 steps. Folding distance shells brings it down to 31.
 
-| Reach | Energy per site | Normalized ESS | Reverse KL (nats) | Missing bonds |
-|---:|---:|---:|---:|---:|
-| 22 | −1.293627 | 0.806272 | 0.093079 | 8 / 186 |
-| 23 | −1.293612 | 0.998973 | 0.000612 | 0 / 186 |
+**Why does one step matter?** Suppose each conditional can use only the last $r$ spins. Write $R(\pi)$ for the longest span of a directly interacting pair in generation order $\pi$. For finite-state pairwise systems with finite energies, the exact equilibrium law at any finite positive temperature admits such a factorization if and only if
 
-The exact energy per site is −1.293228. A separate local interaction test identified **exactly the eight highlighted bonds** at reach 22. Reaching 23 removes the structural obstruction; it does not guarantee successful training. These are single-seed measurements at β = 0.221654626, with 65,536 draws per model for the global estimates. [Protocol and uncertainty](#measurement-protocol) are below.
+$$
+r \ge R(\pi).
+$$
+
+Below this threshold, no conditional factor contains both ends of a longer bond. The learned distribution can still correlate the two spins indirectly, but it cannot reproduce their direct coupling. The threshold depends on geometry, not on the correlation length. Meeting it makes exact representation possible in the unrestricted windowed family; it does not guarantee that a particular network will learn the target.
+
+At **fixed reach 31**, folded-row misses 223 of the 508 bonds between free spins, even though its longest bond exceeds the window by just one step. Folded-shell covers all 508. In *Geometric Memory Thresholds and Hidden Bias in Learning Equilibrium States*, the corresponding single-layer Ising models at the bulk critical temperature had normalized effective sample size (ESS) **at most 0.004** for folded-row and **at least 0.99** for folded-shell across three seeds per order. These are measurements from the study. The maps above show geometry alone, with the first spin fixed.
 
 ## Install from source
 
@@ -28,20 +31,25 @@ Use Python 3.10+ and install the PyTorch build appropriate for your device first
 ```sh
 python -m pip install .
 spinreach doctor
-spinreach geometry 4 --system ising3d --order kr
-# {"R": 23, "frontier": 23, "longest": 8}
+spinreach geometry 16 --order raster
+spinreach geometry 16 --order folded-row
+spinreach geometry 16 --order folded-shell
 ```
 
-`R` is the longest bond span after pinning the first spin. `longest` counts the bonds at that span. `frontier` instead counts the largest number of past spins still adjacent to future spins. The two lengths need not agree. Try `--order raster` to change the generation order without changing the Hamiltonian.
+`R` is the longest span after pinning the first spin. `longest` counts bonds at that span. `frontier` counts the largest number of past spins still adjacent to future spins. To identify **every** bond beyond a chosen reach, use the Python API:
 
 ```python
 from spinreach import Lattice, spans
 
-cube = Lattice(4, system="ising3d", order="kr")
-free = cube.edges[(cube.edges != cube.perm[0]).all(axis=1)]
-distance = spans(cube.perm, free)
-print(free[distance > 22])  # eight pairs of flat raster indices
-print(free[distance > 23])  # none
+for order in ("raster", "folded-row", "folded-shell"):
+    lat = Lattice(16, order=order)
+    free = lat.edges[(lat.edges != lat.perm[0]).all(axis=1)]
+    missing = free[spans(lat.perm, free) > 31]
+    print(order, lat.threshold, len(missing))
+
+# raster       240   15
+# folded-row    32  223
+# folded-shell  31    0
 ```
 
 The library depends on PyTorch, NumPy and PyYAML. `python -m spinreach` and `spinreach` expose the same commands. The example configs and optional Rust monitor sources are in the source distribution, not the Python wheel. See [Contributing](CONTRIBUTING.md) for development and tests.
@@ -142,7 +150,11 @@ For a custom loop, `variational_loss(model, x, beta)` takes at least two fresh o
 
 ## Reproduce the 3D Ising comparison
 
-For a periodic 4 × 4 × 4 lattice, the KR order gives a threshold of 23. Use the same seed and training budget for both runs. These are full 1,000-epoch jobs. `preflight` alone can run on CPU without training.
+The opening example fixes the reach and changes the order. Here we fix the order and change the reach. We use a small periodic 4 × 4 × 4 Ising cube because its exact partition function is available, so you can check reverse KL as well as local interactions. The Karakhanyan-Riordan (KR) order gives a threshold of 23.
+
+![Four slices of the cube. Each has one interior bond and one periodic bond spanning 23 generation steps.](assets/reach.svg)
+
+In the first slice, steps 24 and 47 are spatial neighbors, as are 14 and 37 across the periodic boundary. Both pairs fall outside reach 22. Use the same seed and training budget for both runs. These are full 1,000-epoch jobs. `preflight` alone can run on CPU without training.
 
 ```sh
 spinreach preflight configs/ising3d_l4.yaml --width 22 --device cpu
@@ -156,11 +168,18 @@ spinreach compare-l4 runs/r22/125/model.pt runs/r23/125/model.pt --device cuda:0
 
 ### Measurement protocol
 
-The opening table uses final weights from the commands above, with offline tracking enabled for the recorded runs. Both runs used seed 125, one LatticeGPT layer, 192 hidden units, six heads, SPlus with ExpHyperbolicLR, 16 updates per epoch and 512 samples per training temperature. Training and validation used separate random streams (`rng_mode: split`). The hardware was NVIDIA L40 with PyTorch 2.5.1 and CUDA 12.4.
+| Reach | Energy per site | Normalized ESS | Reverse KL (nats) | Missing bonds |
+|---:|---:|---:|---:|---:|
+| 22 | −1.293627 | 0.806272 | 0.093079 | 8 / 186 |
+| 23 | −1.293612 | 0.998973 | 0.000612 | 0 / 186 |
+
+At β = 0.221654626, both models gave nearly the same energy per site (exact value −1.293228). The local test identified exactly the eight highlighted bonds as missing at reach 22 and none at 23.
+
+This table uses final weights from the commands above, with offline tracking enabled for the recorded runs. Both runs used seed 125, one LatticeGPT layer, 192 hidden units, six heads, SPlus with ExpHyperbolicLR, 16 updates per epoch and 512 samples per training temperature. Training and validation used separate random streams (`rng_mode: split`). The hardware was NVIDIA L40 with PyTorch 2.5.1 and CUDA 12.4.
 
 At β = 0.221654626, the estimated Monte Carlo standard errors of reverse KL were 0.001629 and 0.000125 nats for reaches 22 and 23, respectively. These quantify uncertainty across draws, not across training seeds. The estimates use the pinned law and natural logarithms. A finite probe can miss a weak interaction; a bond beyond the reach has zero mixed difference by construction, up to numerical error.
 
-To check the figure, compare `models["22"].presence.missing` with `models["22"].presence.predicted` in `comparison.json`. Both lists use flat raster indices. The figure labels the endpoints by their zero-based generation steps, given by `cube.perm.argsort()`. Only the highlighted bonds and the in-plane grid are drawn. This example tests one lattice and order, not a full replication of every experiment.
+To check the figure, compare `models["22"].presence.missing` with `models["22"].presence.predicted` in `comparison.json`. Both lists use flat raster indices. The figure labels the endpoints by their zero-based generation steps, given by `Lattice(4, system="ising3d", order="kr").perm.argsort()`. Only the highlighted bonds and the in-plane grid are drawn. This example tests one lattice and order, not a full replication of every experiment.
 
 ## Hyperparameter search
 

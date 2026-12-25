@@ -37,6 +37,7 @@ def audit(dist):
             "README.md",
             "API.md",
             "assets/reach.svg",
+            "assets/orders.svg",
             "configs/ising3d_l4.yaml",
             "configs/ising.yaml",
             "configs/hpo.yaml",
