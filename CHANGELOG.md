@@ -14,6 +14,8 @@
 
 ### Changed
 
+- Short terminal charts reduce the number of vertical tick labels to avoid overlapping exponents.
+
 - New training runs use isolated training and validation streams. Earlier checkpoints keep shared draws. Use `rng_mode: shared` for legacy studies.
 - Nonfinite Ising logits reject a batch. Cubic boundaries, contrast states and Optuna seed limits are validated.
 - The monitor plots numeric categorical choices, resolves one-sided limits before zooming, and rounds durations once.
