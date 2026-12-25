@@ -253,11 +253,13 @@ fn render_overview(frame: &mut Frame, app: &HpoApp, area: Rect) {
     ]);
 
     let x_labels = make_labels(0.0, x_max, 5, false);
-    let y_labels = if app.log_y {
-        objective_labels(y_lo, y_hi, 5)
-    } else {
-        make_labels(y_lo, y_hi, 5, true)
-    };
+    let y_labels = crate::charts::y_ticks(chart_area, 5, |n| {
+        if app.log_y {
+            objective_labels(y_lo, y_hi, n)
+        } else {
+            make_labels(y_lo, y_hi, n, true)
+        }
+    });
 
     let chart = Chart::new(datasets)
         .block(Block::bordered().title(title))
@@ -432,11 +434,13 @@ fn render_param_scatter(frame: &mut Frame, app: &HpoApp, area: Rect, param_idx: 
     } else {
         make_labels(x_lo, x_hi, 3, true)
     };
-    let y_labels = if app.log_y {
-        objective_labels(y_lo, y_hi, 3)
-    } else {
-        make_labels(y_lo, y_hi, 3, true)
-    };
+    let y_labels = crate::charts::y_ticks(area, 3, |n| {
+        if app.log_y {
+            objective_labels(y_lo, y_hi, n)
+        } else {
+            make_labels(y_lo, y_hi, n, true)
+        }
+    });
 
     let chart = Chart::new(datasets)
         .block(Block::bordered().title(title))

@@ -228,6 +228,21 @@ pub fn min_max_y(data: &[(f64, f64)]) -> (f64, f64) {
     (y_min, y_max)
 }
 
+/// Borders and the labeled x axis take four rows. Ratatui needs either zero
+/// or at least two y labels, with each label on a distinct graph row.
+pub(crate) fn y_ticks(
+    area: Rect,
+    max_intervals: usize,
+    labels: impl FnOnce(usize) -> Vec<String>,
+) -> Vec<String> {
+    let n = usize::from(area.height.saturating_sub(5)).min(max_intervals);
+    if n == 0 {
+        Vec::new()
+    } else {
+        labels(n)
+    }
+}
+
 pub fn make_labels(lo: f64, hi: f64, n: usize, scientific: bool) -> Vec<String> {
     (0..=n)
         .map(|i| {
@@ -399,7 +414,7 @@ pub fn render_loss_chart(
     }
 
     let x_labels = make_labels(0.0, x_max, 5, false);
-    let y_labels = log_state.make_loss_labels(y_lo, y_hi, 5);
+    let y_labels = y_ticks(area, 5, |n| log_state.make_loss_labels(y_lo, y_hi, n));
 
     // Inline legend in title bar — always visible
     let title = Line::from(vec![
@@ -544,12 +559,13 @@ pub fn render_positive_chart(
     };
 
     let x_labels = make_labels(0.0, x_max, 5, false);
-    let y_labels = if log_scale {
-        // Show original values via 10^y
-        make_inv_log10_labels(y_lo, y_hi, 3)
-    } else {
-        make_labels(y_lo, y_hi, 3, true)
-    };
+    let y_labels = y_ticks(area, 3, |n| {
+        if log_scale {
+            make_inv_log10_labels(y_lo, y_hi, n)
+        } else {
+            make_labels(y_lo, y_hi, n, true)
+        }
+    });
 
     let border_style = if focused {
         Style::new().fg(Color::Yellow)
@@ -620,7 +636,7 @@ pub fn render_generic_chart(
     };
 
     let x_labels = make_labels(0.0, x_max, 5, false);
-    let y_labels = log_state.make_loss_labels(y_lo, y_hi, 5);
+    let y_labels = y_ticks(area, 5, |n| log_state.make_loss_labels(y_lo, y_hi, n));
 
     let border_style = if focused {
         Style::new().fg(Color::Yellow)
@@ -653,6 +669,43 @@ pub fn render_generic_chart(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn short_panel_has_no_overprinted_exponents() {
+        use ratatui::{backend::TestBackend, Terminal};
+        for height in 5..=8 {
+            let mut term = Terminal::new(TestBackend::new(72, height)).unwrap();
+            term.draw(|f| {
+                render_positive_chart(
+                    f,
+                    false,
+                    f.area(),
+                    &[(1., 0.01), (2., 0.4)],
+                    "LR",
+                    "lr",
+                    Color::Green,
+                    Some((-0.02, 0.4)),
+                    false,
+                )
+            })
+            .unwrap();
+            let labels: Vec<_> = term
+                .backend()
+                .buffer()
+                .content
+                .chunks(72)
+                .map(|row| row[1..8].iter().map(|c| c.symbol()).collect::<String>())
+                .filter(|s| s.contains('e'))
+                .collect();
+            if height == 5 {
+                assert!(labels.is_empty());
+            } else {
+                assert_eq!(labels.len(), usize::from(height - 4));
+                assert!(labels[0].starts_with("4.0e-1 "));
+                assert!(labels.last().unwrap().starts_with("-2.0e-2"));
+            }
+        }
+    }
 
     #[test]
     fn symlog_zero() {
