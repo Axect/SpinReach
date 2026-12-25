@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use SpinReach, cite the software and identify the release or commit you used."
+title: "SpinReach: Autoregressive PyTorch samplers for spin lattices"
+type: software
+authors:
+  - name: SpinReach contributors
+license: MIT
+keywords:
+  - statistical mechanics
+  - autoregressive sampling
+  - Ising model
+  - PyTorch
+references:
+  - type: conference-paper
+    title: "A Stable Whitening Optimizer for Efficient Neural Network Training"
+    authors:
+      - family-names: Frans
+        given-names: K.
+      - family-names: Levine
+        given-names: S.
+      - family-names: Abbeel
+        given-names: P.
+    year: 2025
+    doi: "10.52202/085713-5790"
+  - type: generic
+    title: "HyperbolicLR: Epoch Insensitive Learning Rate Scheduler"
+    authors:
+      - family-names: Kim
+        given-names: T.-G.
+    url: "https://arxiv.org/abs/2407.15200"

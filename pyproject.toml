@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spinreach"
+version = "0.1.0"
+description = "Autoregressive PyTorch samplers and reach diagnostics for spin lattices"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.26", "torch>=2.4", "PyYAML>=6.0"]
+keywords = ["ising", "potts", "autoregressive", "statistical mechanics", "pytorch"]
+
+[project.optional-dependencies]
+tracking = ["wandb>=0.19"]
+hpo = ["optuna>=4.8,<5", "scikit-learn>=1.4"]
+test = ["pytest>=8", "optuna>=4.8,<5"]
+
+[project.scripts]
+spinreach = "spinreach.cli:main"
+
+[tool.setuptools]
+packages = ["spinreach"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+spinreach = ["pearson.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.black]
+line-length = 100

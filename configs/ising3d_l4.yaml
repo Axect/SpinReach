@@ -1,0 +1,16 @@
+# Use --width 22 for the below-threshold control. Only width changes.
+data:
+  system: ising3d
+  L: 4
+  order: kr
+  boundary: periodic
+net: LatticeGPT
+recipe: splus
+depth: 1
+width: 23
+batch_size: 512
+steps_per_epoch: 16
+epochs: 1000
+seeds: [125]
+device: cuda:0
+wandb: false

@@ -1,0 +1,9 @@
+include CITATION.cff CHANGELOG.md CONTRIBUTING.md API.md
+include assets/reach.svg
+include configs/ising.yaml configs/ising3d_l4.yaml configs/hpo.yaml
+include tools/check_distribution.py tools/smoke_training.py
+include tools/monitor/Cargo.toml tools/monitor/Cargo.lock tools/monitor/LICENSE
+recursive-include tools/monitor/src *.rs
+global-exclude *.pt *.npz *.npy *.db *.csv *.sqlite *.sqlite3
+prune tests
+include tests/test_hpo.py tests/test_spinreach.py tests/test_recipes.py

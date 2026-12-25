@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 920 280" role="img" aria-labelledby="title desc">
+  <title id="title">Eight nearest-neighbor bonds span 23 generation steps</title>
+  <desc id="desc">Four slices of the periodic Ising cube. Each has one highlighted inner bond and one bond joining the two outer columns across the periodic boundary. The endpoint numbers are zero-based generation steps in KR order.</desc>
+  <defs>
+    <g id="row" fill="#8195ae">
+      <circle r="4"/><circle cx="48" r="4"/><circle cx="96" r="4"/><circle cx="144" r="4"/>
+    </g>
+    <g id="plane">
+      <path d="M0 0H144V144H0ZM0 48H144M0 96H144M48 0V144M96 0V144" stroke="#455970" stroke-width="2" fill="none"/>
+      <use xlink:href="#row"/><use xlink:href="#row" y="48"/><use xlink:href="#row" y="96"/><use xlink:href="#row" y="144"/>
+    </g>
+    <g id="pair" stroke-width="5" fill="none">
+      <path d="M48 0H96" stroke="#ffaf55"/>
+      <path d="M0 0H-29M144 0H173" stroke="#55ded0"/>
+      <path d="M-23 -5L-29 0L-23 5M167 -5L173 0L167 5" stroke="#55ded0" stroke-width="3"/>
+      <g fill="#102136" stroke-width="2.5"><circle r="15" stroke="#55ded0"/><circle cx="48" r="15" stroke="#ffaf55"/><circle cx="96" r="15" stroke="#ffaf55"/><circle cx="144" r="15" stroke="#55ded0"/></g>
+    </g>
+  </defs>
+  <rect width="920" height="280" rx="14" fill="#102136"/>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" fill="#f2f6ff" font-size="15" font-weight="bold">
+    <g transform="translate(58 58)">
+      <text x="72" y="-24" fill="#b1c5df">z = 0</text><use xlink:href="#plane"/>
+      <use xlink:href="#pair" y="96"/><text y="101"><tspan x="0">14</tspan><tspan x="48">24</tspan><tspan x="96">47</tspan><tspan x="144">37</tspan></text>
+    </g>
+    <g transform="translate(278 58)">
+      <text x="72" y="-24" fill="#b1c5df">z = 1</text><use xlink:href="#plane"/>
+      <use xlink:href="#pair" y="144"/><text y="149"><tspan x="0">17</tspan><tspan x="48">27</tspan><tspan x="96">50</tspan><tspan x="144">40</tspan></text>
+    </g>
+    <g transform="translate(498 58)">
+      <text x="72" y="-24" fill="#b1c5df">z = 2</text><use xlink:href="#plane"/>
+      <use xlink:href="#pair"/><text y="5"><tspan x="0">16</tspan><tspan x="48">26</tspan><tspan x="96">49</tspan><tspan x="144">39</tspan></text>
+    </g>
+    <g transform="translate(718 58)">
+      <text x="72" y="-24" fill="#b1c5df">z = 3</text><use xlink:href="#plane"/>
+      <use xlink:href="#pair" y="48"/><text y="53"><tspan x="0">13</tspan><tspan x="48">23</tspan><tspan x="96">46</tspan><tspan x="144">36</tspan></text>
+    </g>
+    <g font-weight="normal" font-size="16">
+      <text x="163" y="254" fill="#ffaf55">Inner bond</text><text x="443" y="254" fill="#55ded0">Periodic bond (outer pair)</text><text x="751" y="254">Numbers: generation steps</text>
+    </g>
+  </g>
+</svg>

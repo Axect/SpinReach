@@ -1,0 +1,17 @@
+# Independent example, not the paper's training recipe.
+data:
+  system: ising2d
+  L: 4
+  order: folded-shell
+  boundary: periodic
+net: LatticeGPT
+recipe: splus  # or adamw; omit lr and alpha to use the recipe defaults
+# Omit width for the narrowest mask that reaches the pinned threshold.
+depth: 1
+betas: [0.2, 0.44, 0.6]
+batch_size: 32
+steps_per_epoch: 8
+epochs: 100
+seeds: [42]
+device: cpu
+wandb: false
