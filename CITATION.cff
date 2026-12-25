@@ -11,6 +11,18 @@ keywords:
   - Ising model
   - PyTorch
 references:
+  - type: generic
+    notes: "Preprint, arXiv:2612.40083"
+    title: "Geometric Memory Thresholds and Hidden Bias in Learning Equilibrium States"
+    authors:
+      - family-names: Kim-Morgen
+        given-names: Tae-Geun
+      - family-names: Wang
+        given-names: Lingxiao
+      - family-names: Ma
+        given-names: Guo-Liang
+    year: 2026
+    url: "https://arxiv.org/abs/2612.40083"
   - type: conference-paper
     title: "A Stable Whitening Optimizer for Efficient Neural Network Training"
     authors:

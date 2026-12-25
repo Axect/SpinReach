@@ -1,5 +1,7 @@
 # SpinReach
 
+[![arXiv:2612.40083](https://img.shields.io/badge/arXiv-2612.40083-b31b1b.svg)](https://arxiv.org/abs/2612.40083)
+
 **How many past spins does a neural sampler need?** On the same periodic 16 × 16 lattice, the answer can be **240 or 31**. Only the generation order changes.
 
 SpinReach is a PyTorch library for autoregressive sampling on **Ising, Potts and clock** lattices. Find the required window before training, learn directly from a Hamiltonian, and measure which interactions survive.
@@ -74,7 +76,7 @@ The optional Rust monitor reads local training logs and Optuna studies. The prev
 
 ## Research and license
 
-The sampling and ESS figures summarize results from Tae-Geun Kim-Morgen, Lingxiao Wang and Guo-Liang Ma, [*Geometric Memory Thresholds and Hidden Bias in Learning Equilibrium States*](https://arxiv.org/search/?query=Geometric+Memory+Thresholds+and+Hidden+Bias+in+Learning+Equilibrium+States&searchtype=title) (manuscript, arXiv title search). See the [research guide](GUIDE.md) for the experiments, conventions and algorithm references.
+The sampling and ESS figures summarize results from Tae-Geun Kim-Morgen, Lingxiao Wang and Guo-Liang Ma, [*Geometric Memory Thresholds and Hidden Bias in Learning Equilibrium States*](https://arxiv.org/abs/2612.40083), arXiv:2612.40083 (2026). See the [research guide](GUIDE.md) for the experiments, conventions and algorithm references.
 
 SpinReach builds on [Axect’s PyTorch Template](https://github.com/Axect/pytorch_template). Its YAML configuration, preflight checks and Optuna workflow follow the template's design, rewritten for on-policy spin sampling. The Rust terminal monitor and predicted-final-loss pruning rule are adapted from its code. The template is not a runtime dependency.
 
