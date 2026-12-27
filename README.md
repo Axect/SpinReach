@@ -1,6 +1,6 @@
 # SpinReach
 
-[![arXiv:2612.40083](https://img.shields.io/badge/arXiv-2612.40083-b31b1b.svg)](https://arxiv.org/abs/2612.40083)
+[![arXiv:2612.40083](https://img.shields.io/badge/arXiv-2612.40083-b31b1b.svg)](https://arxiv.org/abs/2612.40083) [![Interactive Blog](https://img.shields.io/badge/Interactive-Blog-0077B6.svg)](https://axect.github.io/posts/neural-sampler/)
 
 **How many past spins does a neural sampler need?** On the same periodic 16 × 16 lattice, the answer can be **240 or 31**. Only the generation order changes.
 
